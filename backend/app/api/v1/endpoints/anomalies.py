@@ -62,15 +62,16 @@ def detect_anomalies(
     saved_anomalies = detection_service.save_anomalies(detected_anomalies)
     
     # Get total records analyzed
-    query = db.query(db.func.count(db.text('sales_data.id'))).select_from(db.text('sales_data'))
+    from app.models.models import SalesData
+    query = db.query(SalesData)
     if detection_request.region:
-        query = query.filter(db.text(f"sales_data.region = '{detection_request.region}'"))
+        query = query.filter(SalesData.region == detection_request.region)
     if detection_request.start_date:
-        query = query.filter(db.text(f"sales_data.week_ending >= '{detection_request.start_date}'"))
+        query = query.filter(SalesData.week_ending >= detection_request.start_date)
     if detection_request.end_date:
-        query = query.filter(db.text(f"sales_data.week_ending <= '{detection_request.end_date}'"))
+        query = query.filter(SalesData.week_ending <= detection_request.end_date)
     
-    total_records = query.scalar() or 0
+    total_records = query.count()
     
     return AnomalyDetectionResponse(
         total_records_analyzed=total_records,
